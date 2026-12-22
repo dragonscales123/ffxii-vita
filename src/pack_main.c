@@ -2229,6 +2229,8 @@ void ff12_m30_check(void)
     m30.cur_drawn = drawn, m30.cur_menu = menu && own && ff12_menu30 > 0;
     ff12_m30_active = m30.cur_menu;
 }
+/* the PAUSE screen (START): game state 5, fn_00181150 (6 is its one-call entry). The core's camera menu is there */
+int hle_pack_paused(void) { return hle_ram && (int8_t)hle_ram[0x547ED6u] == 5; }
 void ff12_m30_report(void)
 {
     if (ff12_menu30 <= 0) return;
