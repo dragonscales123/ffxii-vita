@@ -2,7 +2,7 @@
  *
  * Both live in the game's save block at 0x547F00 (the save file is a plain image of it): gil u32 at +0x08; the character
  * records at +0x2208 + i * 0x1C4 (0..5 = Vaan, Ashe, Fran, Balthier, Basch, Penelo), LP u32 at +0x190 of a record, its
- * flags at +0 (0x1C = joined), its level at +0x1C1. The public codes write the same words ("Max Gil" 20547F08, "Max LP"
+ * flags at +0 (bits 0x18 = in the party: 0x1C, or 0x18 as Reks in the prologue; 0x04 alone = defined only), its level at +0x1C1. The public codes write the same words ("Max Gil" 20547F08, "Max LP"
  * 2054A298 / 2054A45C / ...). LP goes to each of the six who has joined. Called while the game is paused only.
  */
 #include <stdint.h>
@@ -20,7 +20,7 @@ static int joined(int i)
 {
     const uint32_t r = REC(i);
     const uint8_t lv = gb(r + 0x1C1u);
-    return (gw(r) & 0x1Cu) == 0x1Cu && gw(r + 4) == (uint32_t)i && lv >= 1 && lv <= 99 && gw(r + 0x190u) <= LP_MAX;
+    return (gw(r) & 0x18u) == 0x18u && gw(r + 4) == (uint32_t)i && lv >= 1 && lv <= 99 && gw(r + 0x190u) <= LP_MAX;
 }
 static int gil_value(void) { const uint32_t g = gw(GIL); return g <= GIL_MAX ? (int)g : -1; }
 static int gil_add(int d)
