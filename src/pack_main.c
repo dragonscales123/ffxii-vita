@@ -3013,7 +3013,9 @@ HLE_FN(ff12_gs_storeimage)
     tot_us += us;
     if (us > max_us) max_us = us;
     static unsigned nram;                          /* (captures into RAM are rare: the first 200 always) */
-    if (nlog++ < 200 || got <= 0 || (ram && nram++ < 200)) {
+    static unsigned nref;                          /* (refused ones: the glare test's Z reads into the scratchpad come
+                                                      twice every 2nd frame all through the field: the first 32 only) */
+    if (got > 0 ? (nlog++ < 200 || (ram && nram++ < 200)) : nref++ < 32) {
         uint32_t sum = 2166136261u;                /* (FNV-1a of what was written: a capture that changes shows) */
         for (long k = 0; k < got; k += 61) sum = (sum ^ hle_ram[phys + (size_t)k]) * 16777619u;
         LOG("STOREIMG f%llu: %08x -> %08x: sbp %04x sbw %u spsm %d at %d,%d %dx%d (TRXDIR %lld%s): %ld bytes, %llu us, "
